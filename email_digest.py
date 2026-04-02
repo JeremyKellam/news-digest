@@ -18,28 +18,6 @@ SECTOR_LABELS = {
 }
 
 
-def format_story_html(story):
-    summary_text = story["summary"]
-
-    # Parse out SUMMARY/SOURCES/DIVERGENCE blocks if present
-    html = ""
-    if "SUMMARY:" in summary_text:
-        lines = summary_text.split("\n")
-        for line in lines:
-            if line.startswith("SUMMARY:"):
-                html += f"<p>{line.replace('SUMMARY:', '').strip()}</p>"
-            elif line.startswith("SOURCES:"):
-                sources = line.replace("SOURCES:", "").strip()
-                html += f"<p style='color:#888;font-size:0.85em'>Sources: {sources}</p>"
-            elif line.startswith("DIVERGENCE:") and "None" not in line:
-                divergence = line.replace("DIVERGENCE:", "").strip()
-                html += f"<p style='color:#b05;font-size:0.85em'><em>Note: {divergence}</em></p>"
-    else:
-        html += f"<p>{summary_text}</p>"
-
-    return html
-
-
 def build_html(digest, selected_sectors=None):
     sectors_to_include = selected_sectors or list(SECTOR_LABELS.keys())
     today = date.today().strftime("%B %d, %Y")
@@ -53,23 +31,19 @@ def build_html(digest, selected_sectors=None):
     """
 
     for sector in sectors_to_include:
-        stories = digest.get(sector)
-        if not stories:
+        bullets = digest.get(sector)
+        if not bullets:
             continue
 
         label = SECTOR_LABELS.get(sector, sector.title())
         html += f"""
         <h2 style="font-size:1.1em;margin-top:32px;text-transform:uppercase;
                    letter-spacing:0.08em;color:#555;">{label}</h2>
+        <ul style="padding-left:20px;margin:8px 0 0 0;">
         """
-
-        for story in stories:
-            html += f"""
-            <div style="margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid #eee;">
-                <h3 style="font-size:1em;margin:0 0 8px 0;">{story['headline']}</h3>
-                {format_story_html(story)}
-            </div>
-            """
+        for bullet in bullets:
+            html += f"<li style='margin-bottom:8px;line-height:1.5;'>{bullet}</li>"
+        html += "</ul>"
 
     html += """
     <p style="font-size:0.8em;color:#aaa;margin-top:40px;">
