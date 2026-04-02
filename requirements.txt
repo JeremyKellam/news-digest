@@ -1,0 +1,7 @@
+anthropic
+feedparser
+scikit-learn
+numpy
+python-dotenv
+resend
+requests
